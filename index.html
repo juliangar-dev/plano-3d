@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plano 3D</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header>
+    <h1>Plano 3D</h1>
+    <p>Subí un plano en formato .dxf (en AutoCAD: Guardar como → DXF) y miralo en planta. El archivo se procesa en tu navegador; no se sube a ningún servidor.</p>
+    <div class="fila">
+      <label class="boton">Elegir plano .dxf<input type="file" id="archivo" accept=".dxf" hidden></label>
+      <button id="ejemplo" class="secundario">Usar plano de ejemplo</button>
+      <span id="estado"></span>
+    </div>
+  </header>
+
+  <main id="contenido" class="oculto">
+    <aside class="tarjeta">
+      <h2>Capas</h2>
+      <p class="ayuda">Indicá qué representa cada capa del plano.</p>
+      <div id="capas"></div>
+    </aside>
+    <section class="tarjeta">
+      <div id="datos" class="datos"></div>
+      <canvas id="planta"></canvas>
+    </section>
+  </main>
+
+  <footer><a href="https://github.com/juliangar-dev/plano-3d">Código en GitHub</a></footer>
+
+  <script src="vendor/dxf-parser.js"></script>
+  <script src="js/leer-plano.js"></script>
+  <script src="js/vista2d.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

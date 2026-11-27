@@ -1,0 +1,66 @@
+// Conecta la página: cargar el plano, elegir qué es cada capa y dibujarlo.
+
+const $ = id => document.getElementById(id);
+let plano = null;
+const roles = {};
+
+const NOMBRES_ROL = {
+  muros: "Muros",
+  aberturas: "Puertas y ventanas",
+  locales: "Ambientes",
+  plano: "Dibujo en el piso",
+  ocultar: "Ocultar",
+};
+
+function cargar(texto, nombreArchivo) {
+  try {
+    plano = leerPlano(texto);
+  } catch (e) {
+    $("estado").textContent = "No se pudo leer el archivo. ¿Es un .dxf? (En AutoCAD: Guardar como → DXF)";
+    return;
+  }
+  for (const c of plano.capas) roles[c.nombre] = c.rol;
+  $("estado").textContent = nombreArchivo;
+  mostrarCapas();
+  actualizar();
+  $("contenido").classList.remove("oculto");
+}
+
+function mostrarCapas() {
+  $("capas").innerHTML = plano.capas.map(c => `
+    <label class="capa">
+      <span>${c.nombre} <small>(${c.cantidad})</small></span>
+      <select data-capa="${c.nombre}">
+        ${Object.entries(NOMBRES_ROL).map(([v, n]) => `<option value="${v}" ${roles[c.nombre] === v ? "selected" : ""}>${n}</option>`).join("")}
+      </select>
+    </label>`).join("");
+}
+
+$("capas").addEventListener("change", e => {
+  if (e.target.dataset.capa) {
+    roles[e.target.dataset.capa] = e.target.value;
+    actualizar();
+  }
+});
+
+function actualizar() {
+  dibujarPlanta($("planta"), plano, roles);
+
+  const muros = plano.entidades.filter(e => roles[e.capa] === "muros");
+  const l = limites(muros.length ? muros : plano.entidades);
+  $("datos").innerHTML = `
+    <div><b>${l.ancho.toFixed(2)} × ${l.alto.toFixed(2)} m</b><span>medidas totales</span></div>
+    <div><b>${plano.unidad}</b><span>unidades del archivo</span></div>
+    <div><b>${plano.aberturas.filter(a => roles[a.capa] === "aberturas").length}</b><span>puertas y ventanas</span></div>`;
+}
+
+$("archivo").onchange = async e => {
+  const f = e.target.files[0];
+  if (f) cargar(await f.text(), f.name);
+};
+
+$("ejemplo").onclick = async () => {
+  cargar(await (await fetch("ejemplos/departamento.dxf")).text(), "departamento.dxf (ejemplo)");
+};
+
+window.addEventListener("resize", () => plano && actualizar());
