@@ -24,8 +24,17 @@
       <div id="capas"></div>
     </aside>
     <section class="tarjeta">
+      <div class="barra">
+        <div class="pestanas">
+          <button class="pestana activa" data-vista="planta">Planta</button>
+          <button class="pestana" data-vista="tresd">3D</button>
+        </div>
+        <label class="altura">Altura de muros <input type="number" id="alturaMuros" value="2.60" min="1" max="10" step="0.05"> m</label>
+      </div>
       <div id="datos" class="datos"></div>
       <canvas id="planta"></canvas>
+      <canvas id="tresd" class="oculto"></canvas>
+      <p id="ayuda3d" class="ayuda oculto">Arrastrá para girar · rueda para acercar · clic derecho para mover</p>
     </section>
   </main>
 
@@ -34,6 +43,8 @@
   <script src="vendor/dxf-parser.js"></script>
   <script src="js/leer-plano.js"></script>
   <script src="js/vista2d.js"></script>
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <script type="module" src="js/vista3d.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

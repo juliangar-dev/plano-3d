@@ -40,12 +40,20 @@ select { font: inherit; font-size: 0.85rem; padding: 4px; border: 1px solid var(
 .datos b { font-size: 1.15rem; }
 .datos span { color: var(--suave); font-size: 0.8rem; }
 
-#planta { width: 100%; height: 560px; display: block; background: #fbfbfa; border-radius: 8px; }
+#planta, #tresd { width: 100%; height: 560px; display: block; background: #fbfbfa; border-radius: 8px; }
+#planta.oculto, #tresd.oculto { display: none; }
+.barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.pestanas { display: flex; gap: 4px; background: var(--fondo); padding: 4px; border-radius: 9px; }
+.pestana { background: transparent; color: var(--suave); padding: 6px 16px; }
+.pestana.activa { background: #fff; color: var(--texto); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.altura { font-size: 0.9rem; color: var(--suave); }
+.altura input { width: 70px; font: inherit; padding: 4px 6px; border: 1px solid var(--borde); border-radius: 6px; }
+#ayuda3d { margin: 8px 0 0; }
 
 footer { padding: 30px 20px 40px; font-size: 0.9rem; }
 footer a { color: var(--suave); }
 
 @media (max-width: 800px) {
   main { grid-template-columns: 1fr; }
-  #planta { height: 380px; }
+  #planta, #tresd { height: 380px; }
 }

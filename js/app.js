@@ -20,6 +20,7 @@ function cargar(texto, nombreArchivo) {
     return;
   }
   for (const c of plano.capas) roles[c.nombre] = c.rol;
+  reencuadrar = true;
   $("estado").textContent = nombreArchivo;
   mostrarCapas();
   actualizar();
@@ -43,8 +44,35 @@ $("capas").addEventListener("change", e => {
   }
 });
 
+let vista = "planta";
+let reencuadrar = true;
+
+document.querySelector(".pestanas").addEventListener("click", e => {
+  const b = e.target.closest(".pestana");
+  if (!b) return;
+  vista = b.dataset.vista;
+  document.querySelectorAll(".pestana").forEach(x => x.classList.toggle("activa", x === b));
+  $("planta").classList.toggle("oculto", vista !== "planta");
+  $("tresd").classList.toggle("oculto", vista !== "tresd");
+  $("ayuda3d").classList.toggle("oculto", vista !== "tresd");
+  actualizar();
+});
+
+$("alturaMuros").oninput = () => plano && actualizar();
+
+let tresdIniciado = false;
+function actualizar3D() {
+  if (!window.vista3d) return;
+  if (!tresdIniciado) { window.vista3d.iniciar($("tresd")); tresdIniciado = true; }
+  const alturaMuros = Math.max(0.5, parseFloat($("alturaMuros").value) || 2.6);
+  window.vista3d.actualizar(plano, roles, { alturaMuros, reencuadrar });
+  reencuadrar = false;
+}
+window.addEventListener("vista3d-lista", () => plano && vista === "tresd" && actualizar3D());
+
 function actualizar() {
-  dibujarPlanta($("planta"), plano, roles);
+  if (vista === "planta") dibujarPlanta($("planta"), plano, roles);
+  else actualizar3D();
 
   const muros = plano.entidades.filter(e => roles[e.capa] === "muros");
   const l = limites(muros.length ? muros : plano.entidades);
