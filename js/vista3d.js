@@ -74,6 +74,17 @@ function muroLinea(a, b, altura, material) {
   return m;
 }
 
+// Un bloque que ocupa el hueco de la abertura entre dos alturas (dintel, antepecho, vidrio)
+function tramo(contorno, desde, hasta, material) {
+  if (hasta - desde < 0.01) return null;
+  const geo = new THREE.ExtrudeGeometry(forma(contorno), { depth: hasta - desde, bevelEnabled: false });
+  geo.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(geo, material);
+  m.position.y = desde;
+  m.castShadow = m.receiveShadow = material.transparent !== true;
+  return m;
+}
+
 function actualizar(plano, roles, opciones) {
   grupo.clear();
   const altura = opciones.alturaMuros;
@@ -116,6 +127,25 @@ function actualizar(plano, roles, opciones) {
       if (e.cerrado) puntos.push(puntos[0]);
       grupo.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(puntos), matLinea));
     }
+  }
+
+  // Puertas: dintel desde la altura de la puerta hasta el techo.
+  // Ventanas: antepecho abajo, vidrio en el medio y dintel arriba.
+  const matVidrio = new THREE.MeshStandardMaterial({ color: "#9cc7dd", transparent: true, opacity: 0.35, roughness: 0.1 });
+  const matMarco = new THREE.MeshStandardMaterial({ color: "#7a5c43", roughness: 0.7 });
+  for (const a of plano.aberturas) {
+    if (roles[a.capa] !== "aberturas") continue;
+    const partes = a.tipo === "ventana"
+      ? [
+          tramo(a.contorno, 0, opciones.antepecho, matMuro),
+          tramo(a.contorno, opciones.antepecho, opciones.antepecho + opciones.altoVentana, matVidrio),
+          tramo(a.contorno, opciones.antepecho + opciones.altoVentana, altura, matMuro),
+        ]
+      : [
+          tramo(a.contorno, opciones.alturaPuerta, altura, matMuro),
+          tramo(a.contorno, opciones.alturaPuerta - 0.04, opciones.alturaPuerta, matMarco),
+        ];
+    for (const p of partes) if (p) grupo.add(p);
   }
 
   // Sombra y cámara centradas en el plano

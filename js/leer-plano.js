@@ -74,11 +74,15 @@ function leerPlano(textoDxf) {
     if (e.type === "INSERT") {
       const bloque = dxf.blocks && dxf.blocks[e.name];
       if (!bloque) return;
-      // Una abertura es un bloque insertado: guardamos su contorno para el 3D
+      // Una abertura es un bloque insertado: guardamos su contorno (el hueco en el muro) para el 3D.
+      // Si el bloque tiene un rectángulo cerrado, ese es el hueco; si no, usamos sus líneas sin los arcos
+      // (el arco es el barrido de la puerta y no ocupa el muro).
       const puntos = [];
-      for (const hijo of bloque.entities || []) {
+      const hijos = bloque.entities || [];
+      const cerrado = hijos.find(h => (h.type === "LWPOLYLINE" || h.type === "POLYLINE") && h.shape);
+      for (const hijo of hijos) {
         const s = simplificar(hijo);
-        if (s) puntos.push(...s.puntos);
+        if (s && (cerrado ? hijo === cerrado : hijo.type !== "ARC")) puntos.push(...s.puntos);
         agregar(hijo, e, e.layer);
       }
       if (puntos.length) {
@@ -87,7 +91,8 @@ function leerPlano(textoDxf) {
           { x: Math.min(...xs), y: Math.min(...ys) }, { x: Math.max(...xs), y: Math.min(...ys) },
           { x: Math.max(...xs), y: Math.max(...ys) }, { x: Math.min(...xs), y: Math.max(...ys) },
         ];
-        aberturas.push({ capa: e.layer, bloque: e.name, contorno: transformar(caja, e) });
+        const tipo = /vent|window/i.test(e.name + " " + e.layer) ? "ventana" : "puerta";
+        aberturas.push({ capa: e.layer, bloque: e.name, tipo, contorno: transformar(caja, e) });
       }
       return;
     }

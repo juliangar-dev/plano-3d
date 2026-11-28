@@ -57,3 +57,5 @@ footer a { color: var(--suave); }
   main { grid-template-columns: 1fr; }
   #planta, #tresd { height: 380px; }
 }
+.alturas { display: flex; gap: 14px; flex-wrap: wrap; }
+.altura input { width: 64px; }

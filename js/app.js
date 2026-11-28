@@ -58,14 +58,22 @@ document.querySelector(".pestanas").addEventListener("click", e => {
   actualizar();
 });
 
-$("alturaMuros").oninput = () => plano && actualizar();
+for (const id of ["alturaMuros", "alturaPuerta", "antepecho", "altoVentana"]) {
+  $(id).oninput = () => plano && actualizar();
+}
+const medida = (id, porDefecto) => Math.max(0, parseFloat($(id).value) || porDefecto);
 
 let tresdIniciado = false;
 function actualizar3D() {
   if (!window.vista3d) return;
   if (!tresdIniciado) { window.vista3d.iniciar($("tresd")); tresdIniciado = true; }
-  const alturaMuros = Math.max(0.5, parseFloat($("alturaMuros").value) || 2.6);
-  window.vista3d.actualizar(plano, roles, { alturaMuros, reencuadrar });
+  window.vista3d.actualizar(plano, roles, {
+    alturaMuros: Math.max(0.5, medida("alturaMuros", 2.6)),
+    alturaPuerta: medida("alturaPuerta", 2.05),
+    antepecho: medida("antepecho", 0.9),
+    altoVentana: medida("altoVentana", 1.1),
+    reencuadrar,
+  });
   reencuadrar = false;
 }
 window.addEventListener("vista3d-lista", () => plano && vista === "tresd" && actualizar3D());
