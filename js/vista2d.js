@@ -7,7 +7,7 @@ const COLORES_ROL = {
   plano: "#9aa3a8",
 };
 
-function dibujarPlanta(canvas, plano, roles) {
+function dibujarPlanta(canvas, plano, roles, sup) {
   const ctx = canvas.getContext("2d");
   const escalaPx = window.devicePixelRatio || 1;
   const ancho = canvas.clientWidth, alto = canvas.clientHeight;
@@ -59,5 +59,16 @@ function dibujarPlanta(canvas, plano, roles) {
     ctx.strokeStyle = color;
     ctx.lineWidth = rol === "muros" ? 1.4 : 1;
     ctx.stroke();
+  }
+
+  // Superficie de cada ambiente, debajo de su nombre
+  if (sup) {
+    ctx.fillStyle = "#2f6f5e";
+    ctx.font = "600 12px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    for (const l of sup.locales) {
+      const [x, y] = px(l.centro);
+      ctx.fillText(l.area.toLocaleString("es-AR", { maximumFractionDigits: 2 }) + " m²", x, y + 16);
+    }
   }
 }

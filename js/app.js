@@ -78,8 +78,27 @@ function actualizar3D() {
 }
 window.addEventListener("vista3d-lista", () => plano && vista === "tresd" && actualizar3D());
 
+const m2 = n => n.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " m²";
+
+function mostrarSuperficies() {
+  const s = superficies(plano, roles);
+  if (!s.locales.length) {
+    $("superficies").innerHTML = `<p class="ayuda">Marcá como "Ambientes" la capa con los contornos cerrados de cada local para ver sus superficies.</p>`;
+    return s;
+  }
+  $("superficies").innerHTML = `
+    <table class="sup">
+      ${s.locales.map(l => `<tr><td>${l.nombre}</td><td>${m2(l.area)}</td></tr>`).join("")}
+      <tr class="total"><td>Superficie útil</td><td>${m2(s.util)}</td></tr>
+      ${s.muros ? `<tr><td>Muros y aberturas</td><td>${m2(s.muros)}</td></tr>
+      <tr class="total"><td>Superficie cubierta</td><td>${m2(s.total)}</td></tr>` : ""}
+    </table>`;
+  return s;
+}
+
 function actualizar() {
-  if (vista === "planta") dibujarPlanta($("planta"), plano, roles);
+  const sup = mostrarSuperficies();
+  if (vista === "planta") dibujarPlanta($("planta"), plano, roles, sup);
   else actualizar3D();
 
   const muros = plano.entidades.filter(e => roles[e.capa] === "muros");

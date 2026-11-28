@@ -59,3 +59,8 @@ footer a { color: var(--suave); }
 }
 .alturas { display: flex; gap: 14px; flex-wrap: wrap; }
 .altura input { width: 64px; }
+h2.separado { margin-top: 22px; }
+table.sup { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+table.sup td { padding: 5px 0; border-top: 1px solid var(--borde); }
+table.sup td:last-child { text-align: right; white-space: nowrap; }
+table.sup tr.total td { font-weight: 700; }
