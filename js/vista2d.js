@@ -20,7 +20,7 @@ function dibujarPlanta(canvas, plano, roles, sup) {
   if (!visibles.length) return;
 
   // Escala para que el plano entre con margen (y con el eje Y hacia arriba, como en AutoCAD)
-  const l = limites(visibles);
+  const l = limitesPrincipales(visibles);
   const margen = 30;
   const esc = Math.min((ancho - margen * 2) / (l.ancho || 1), (alto - margen * 2) / (l.alto || 1));
   const offX = (ancho - l.ancho * esc) / 2, offY = (alto - l.alto * esc) / 2;

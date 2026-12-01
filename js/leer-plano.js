@@ -65,7 +65,7 @@ function leerPlano(textoDxf) {
   const dxf = parser.parseSync(textoDxf);
 
   const codigo = dxf.header && dxf.header["$INSUNITS"];
-  const [unidad, factor] = UNIDADES[codigo] || ["sin indicar", 1];
+  let [unidad, factor] = UNIDADES[codigo] || [null, null];
 
   const entidades = [];
   const aberturas = [];
@@ -106,6 +106,14 @@ function leerPlano(textoDxf) {
 
   for (const e of dxf.entities || []) agregar(e, null, null);
 
+  // Si el archivo no dice sus unidades, las deducimos por el tamaño del dibujo:
+  // una vivienda mide decenas de metros, así que miles de unidades son mm y cientos son cm
+  if (!factor) {
+    const l = limites(entidades.filter(e => !e.dentroDeBloque));
+    const tam = Math.max(l.ancho, l.alto);
+    [unidad, factor] = tam > 2000 ? ["mm (estimado)", 0.001] : tam > 200 ? ["cm (estimado)", 0.01] : ["m (estimado)", 1];
+  }
+
   // Todo a metros
   const aMetros = p => ({ x: p.x * factor, y: p.y * factor });
   for (const e of entidades) {
@@ -124,6 +132,20 @@ function leerPlano(textoDxf) {
   }
 
   return { unidad, factor, entidades, aberturas, capas: Object.values(capas) };
+}
+
+// Rectángulo que contiene la mayor parte del dibujo, ignorando elementos sueltos muy lejanos
+// (por ejemplo, un texto o un bloque olvidado lejos del plano, que achicaría toda la vista)
+function limitesPrincipales(entidades) {
+  const xs = [], ys = [];
+  for (const e of entidades) for (const p of e.puntos) { xs.push(p.x); ys.push(p.y); }
+  if (xs.length < 20) return limites(entidades);
+  xs.sort((a, b) => a - b); ys.sort((a, b) => a - b);
+  const q = (arr, f) => arr[Math.floor((arr.length - 1) * f)];
+  const minX = q(xs, 0.01), maxX = q(xs, 0.99), minY = q(ys, 0.01), maxY = q(ys, 0.99);
+  const margenX = (maxX - minX) * 0.05, margenY = (maxY - minY) * 0.05;
+  return { minX: minX - margenX, minY: minY - margenY, maxX: maxX + margenX, maxY: maxY + margenY,
+           ancho: maxX - minX + 2 * margenX, alto: maxY - minY + 2 * margenY };
 }
 
 // Medidas totales del plano (rectángulo que lo contiene)
